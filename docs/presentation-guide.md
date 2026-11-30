@@ -5,6 +5,9 @@ and the questions that are actually likely. Structure and notes are in English
 like the rest of the repository; the lines meant to be spoken are in Spanish
 because the presentation is.
 
+Preparation itself is phased in [defense-plan.md](defense-plan.md): ten blocks
+with a verification and a likely question each.
+
 ## 1. Running order
 
 | Min | What | How | Evidence on screen |
