@@ -435,7 +435,7 @@ Subset (all flows read and counted, not assumed): 2010-06-12 SSH brute force
 (133,193 flows / 2,086 attacks), 06-13 infiltration (275,528 / 20,358), 06-14
 HTTP DoS (171,380 / 3,776), 06-15 DDoS via IRC botnet (571,698 / 37,460), 06-16
 normal (522,263 / 11). 1.67 M flows read, 603,691 kept after capping normals
-per day (all attacks kept), 70.6 MB of features.
+per file (all attacks kept), 70.6 MB of features.
 
 Two methods, same subset: leave-one-day-out logistic regression (no flow of the
 evaluated day is seen in training) and a normal-only modified z-score baseline,

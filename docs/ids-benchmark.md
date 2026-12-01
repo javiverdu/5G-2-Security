@@ -38,10 +38,12 @@ is the harder and more informative setting. Section 6 states what that choice
 costs.
 
 Sampling: every attack flow of the selected days is kept (63,691) and normal
-flows are reservoir-sampled to 60,000 per day (seed 42), giving **603,691
-flows, 70.6 MB** (`flows.csv`, sha256 `230d9654092b3228…`). 10.55 % of the
-subset is attack traffic; in the 1.67 M flows read for these five days it is
-3.80 %, and on the normal day it is 11/522,263 (0.002 %).
+flows are reservoir-sampled to 60,000 **per file** (seed 42). The days split
+into three files (15/6 and 16/6) therefore contribute 180,000 normal flows each,
+540,000 in total, giving **603,691 flows, 70.6 MB** (`flows.csv`, sha256
+`230d9654092b3228…`). 10.55 % of the subset is attack traffic; in the 1.67 M
+flows read for these five days it is 3.80 %, and on the normal day it is
+11/522,263 (0.002 %).
 
 Features (23 + one-hot app): duration, bytes and packets per direction,
 bytes/packets ratio, mean packet size per direction, source and destination
@@ -140,8 +142,12 @@ directory.
   raise SSH recall and lower the apparent difficulty. The subset is declared,
   not tuned: it is the first five days with two SSH days, one deliberately held
   out.
-- **Sampling.** 60,000 normals per day is a sample; the metrics are computed on
-  the sample, not on the 1.67 M flows read. The attack class is complete.
+- **Sampling.** 60,000 normals per file is a sample, not the full day, and the
+  cap is per file: 15/6 and 16/6 are split into three files each, so they
+  contribute three times the normal flows of the single-file days. That shifts
+  the class balance of the subset (10.55 % attacks instead of 3.80 %) and makes
+  the two multi-file days heavier in training; it is a documented consequence of
+  a simple rule, not a hidden choice.
 
 ## 6. Benchmark versus real telecommunications security
 

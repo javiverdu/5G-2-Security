@@ -20,9 +20,11 @@ line by line: memory stays flat on 500 MB files.
 Sampling
 --------
 Every Attack flow in the selected days is kept. Normal flows are reservoir
-sampled to `--cap` per day (deterministic seed), so a day never contributes
-more than cap rows and the attacker/normal ratio is not silently changed by
-taking the first N rows of a capture.
+sampled to `--cap` per file (deterministic seed), so a capture file never
+contributes more than cap rows and the attacker/normal ratio is not silently
+changed by taking the first N rows of a capture. Days split across three files
+(15/6, 16/6) therefore contribute three times the cap of normal flows; that is
+stated in docs/ids-benchmark.md because it moves the class balance.
 
 Output
 ------
@@ -166,7 +168,7 @@ def main() -> int:
     parser.add_argument("--dataset-dir", required=True, type=Path)
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--cap", type=int, default=60000,
-                        help="max normal flows kept per day (attacks always kept)")
+                        help="max normal flows kept per file (attacks always kept)")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -177,7 +179,7 @@ def main() -> int:
         "dataset": "ISCXIDS2012 (labeled_flows_xml)",
         "source_dir": str(args.dataset_dir),
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "cap_normal_per_day": args.cap,
+        "cap_normal_per_file": args.cap,
         "seed": args.seed,
         "label_semantics": "binary Normal/Attack; scenario comes from the day",
         "days": [],
