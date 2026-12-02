@@ -404,7 +404,7 @@ Quoted from the real Jenkins build 20 (`20261123T163741Z`, `REPORT_ONLY`,
 
 | Measurement | Value | Where it comes from |
 |---|---|---|
-| Checks executed | 172 in total: 38 in 1E, 112 printed by stages 2A–2E, 22 inside the correlation container — 0 failed | phase JSONs, `baseline-1e.txt` |
+| Checks executed | 172 in total in build 20: 38 in 1E, 112 printed by stages 2A–2E, 22 inside the correlation container — 0 failed. Two base-image digest checks were added afterwards (174 and 37 in Preflight from the next build) | phase JSONs, `baseline-1e.txt` |
 | Preflight | 35/35 checks, 62 Jenkins plugins pinned | `preflight.json` |
 | ZAP baseline | 5/5 checks, 11 alert records | `phase2b.json` |
 | Selenium | 9/9 checks, JWT 717 chars, 3 cookies, screenshot 307,226 bytes | `selenium.json` |

@@ -138,7 +138,9 @@ the stage if the hash still does not match. `correlate.json` records both the
 
 Counts are those printed by build 20; every check name, status and observed
 value is stored in the phase JSON, so nothing in this table is asserted without
-a machine-readable counterpart.
+a machine-readable counterpart. Preflight gained two checks after that build
+(the base-image digests of `nginx:latest` and `python:3.12-slim`), so a later
+run prints 37 there and 174 in total; the phase JSON is the authority.
 
 | Stage | Checks | Named examples | File |
 |---|---|---|---|
