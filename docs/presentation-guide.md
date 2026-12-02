@@ -8,6 +8,32 @@ because the presentation is.
 Preparation itself is phased in [defense-plan.md](defense-plan.md): ten blocks
 with a verification and a likely question each.
 
+## 0. Short version: 6 minutes (the one to rehearse)
+
+The long plan below is the safety net. In a 5–10 minute slot, use six slides
+and one idea per block. In the deck, press **s** to cycle exactly these.
+
+| Min | Say in one line | Support |
+|---|---|---|
+| 0:00–0:40 | Un laboratorio 5G real, una aplicación segura encima y una cadena que decide con evidencia. | portada |
+| 0:40–1:50 | El camino UE→gNB→UPF→N6→Nginx→Django existe y se verifica: `--cacert`, login, CSRF, cookies, y el gateway ve la IP del UE. | diapositiva 3 |
+| 1:50–3:00 | Jenkins no despliega: ejecuta el mismo procedimiento que se hace a mano, con un `RUN_ID` que impide reutilizar evidencia vieja. | diapositiva 4 |
+| 3:00–4:00 | Misma evidencia, dos políticas: el build 20 pasa con 70 HIGH/CRITICAL registrados, el 21 falla solo en el gate. | diapositiva 6 |
+| 4:00–5:20 | Evaluación independiente: detecta DDoS e infiltración sin haberlos visto, y falla SSH porque no lo ha visto. Eso es lo que un IDS puede prometer. | diapositiva 8 |
+| 5:20–6:00 | Lo que no demuestra, dicho yo antes de que lo pregunten. | diapositiva 10 |
+
+**Ten numbers, no more:** 172 checks · 22/22 · 44 eventos · 70 HIGH/CRITICAL ·
+20 PASS / 21 FAIL · 603.691 flujos / 63.691 ataques · 0.951 global y 0.301 en
+SSH · 0.007 del no supervisado · 25.771 alertas y 0 del flood · 70/70 SBOM.
+
+**Five questions at this level** (the ones that test understanding, not memory):
+qué demuestra `--cacert`; por qué Django no está en `dn-net`; qué cambia entre
+REPORT_ONLY y ENFORCE; por qué SSH falla; qué NO demuestra el proyecto.
+
+**Do not volunteer** (they are answers, not slides): el tope por fichero, los
+cinco folds del LODO, la precisión día a día, docker-outside-of-docker. Si
+preguntan, contestas en una frase y vuelves al hilo.
+
 ## 1. Running order
 
 | Min | What | How | Evidence on screen |

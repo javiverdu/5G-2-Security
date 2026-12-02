@@ -227,7 +227,7 @@ def build() -> str:
         parts.append(body)
         parts.append("</section>")
     parts.append("</div><div class='bar' id='bar'></div>")
-    parts.append("<div class='nav' id='nav'>1 / 10 · ← →</div>")
+    parts.append("<div class='nav' id='nav'>1 / 10 · ← → · s: versión corta</div>")
     parts.append("""
 <script>
 const slides=[...document.querySelectorAll('.slide')];
@@ -236,14 +236,16 @@ function show(n){
   i=Math.max(0,Math.min(slides.length-1,n));
   slides.forEach((s,k)=>s.classList.toggle('on',k===i));
   document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
-  document.getElementById('nav').textContent=(i+1)+' / '+slides.length+' · ← →';
+  document.getElementById('nav').textContent=(i+1)+' / '+slides.length+' · ← → · s: corto';
   location.hash='s'+(i+1);
 }
+const SHORT=[1,3,4,6,8,10]; let si=0;
 addEventListener('keydown',e=>{
   if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
   if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
   if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);
   if(e.key==='f'){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+  if(e.key==='s'){show(SHORT[si%SHORT.length]-1);si++;}
 });
 addEventListener('click',e=>{show(e.clientX>innerWidth*0.5?i+1:i-1);});
 const start=parseInt((location.hash||'').replace('#s',''),10);
