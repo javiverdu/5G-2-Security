@@ -519,10 +519,13 @@ fails before the gate can decide anything.
 
 **Known debt:** the base images are pinned by tag, not by digest
 (`nginx:latest`, `python:3.12-slim`). The same Dockerfile can therefore build
-different bytes over time. The fix — pinning `image@sha256:…` plus a written
-update policy — is documented in [architecture.md](architecture.md) and postponed
-until the evidence is regenerated, because changing a base image invalidates the
-current 1C/2D numbers.
+different bytes over time. The digests those tags resolved to are recorded in
+`RELEASE-MANIFEST.json` (`base_images`) and Preflight compares them on every
+run, so drift fails the build instead of silently changing the evidence.
+Pinning the digest in the `FROM` line — `image:tag@sha256:…`, which keeps the
+brief's tag — remains open because it forces a rebuild of the two Scenario A
+images; the reasoning and the multi-arch caveat are in
+[architecture.md](architecture.md).
 
 ### 12.1 Deviations from the reference implementation
 

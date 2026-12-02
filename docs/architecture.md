@@ -95,7 +95,7 @@ Two ideas hold the whole scenario together:
 | App images | `telecom-lab-nginx:p2`, `telecom-lab-django:0.1` |
 | Security images | `juice-shop:v20.2.0`, `telecom-lab-selenium:1.0`, `jasonish/suricata:8.0`, `aquasec/trivy:0.75.0`, `anchore/syft:v1.52.0` |
 
-### Reproducibility debt (documented, not fixed)
+### Reproducibility debt (recorded and checked; Dockerfile pin pending)
 
 `project2/scenario-a/nginx/Dockerfile` builds on `FROM nginx:latest` and the
 Django image on `FROM python:3.12-slim`. Both are mutable tags: the same
@@ -105,15 +105,25 @@ reproducibility story — and the 2D counts attributed to
 `telecom-lab-nginx:p2` are only comparable if the base image behind that tag
 does not change.
 
-Observed on 2026-11-16: `nginx:latest` resolved to nginx 1.31.8, created
-2026-11-05, digest `sha256:165ddde8751e75a1c907d24ef10d9f6deb08b57e0fe56caf67512486aff76d82`.
+What is in place now:
 
-Decision: **revisit once every phase is verified**. The fix is to pin
-`nginx:<version>@sha256:…` and a `python:3.12-slim@sha256:…` digest in the
-Dockerfile and the release manifest, with a written bump policy (manual review
-when Trivy flags a new base-image CVE). Pinning does not reduce CVEs by itself;
-it makes the evidence reproducible. Multi-arch caveat: pin the manifest-list
-digest, not the platform `RepoDigest`.
+- `RELEASE-MANIFEST.json` → `base_images` records the digest each tag resolves
+  to, with the date it was observed and the Dockerfile that uses it
+  (`nginx:latest` → `sha256:165ddde8…`, nginx 1.31.8 created 2026-11-05;
+  `python:3.12-slim` → `sha256:4840d514…`, both observed 2026-12-02).
+- Preflight compares the local image digest with the manifest on **every** run
+  (`base image digest matches the manifest: <ref>`). If a `docker pull` moves a
+  mutable tag, the build fails with both digests instead of silently producing
+  evidence that cannot be compared with the previous one.
+
+What is still open, deliberately: the `FROM` lines keep the tags the brief
+names (`nginx:latest`, `python:3.12-slim`). Writing
+`FROM nginx:latest@sha256:…` would keep the brief's tag *and* make the build
+immune to a re-pull, instead of only alerted to it. That is the next step, and
+it requires rebuilding the two Scenario A images and re-running 1E, which is why
+it is not done in the middle of a verified evidence set. Pinning does not reduce
+CVEs by itself; it makes the evidence reproducible. Multi-arch caveat: pin the
+manifest-list digest, not the platform `RepoDigest`.
 
 ## Phase map
 

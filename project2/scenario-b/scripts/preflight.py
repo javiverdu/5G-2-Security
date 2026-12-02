@@ -156,6 +156,21 @@ def main() -> int:
     versions["jenkins_plugins"] = plugins
     manifest_path = REPO / "project2/scenario-b/RELEASE-MANIFEST.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+
+    # The Scenario A images are built on mutable tags (nginx:latest,
+    # python:3.12-slim). A tag does not identify bytes, so the digest each tag
+    # resolves to is recorded in the manifest and compared here: if a rebuild
+    # would use different bytes, the evidence stops being comparable and the
+    # build has to say so instead of looking green.
+    for ref, meta in (manifest.get("base_images") or {}).items():
+        rc, out = run(["docker", "image", "inspect", "-f",
+                       "{{index .RepoDigests 0}}", ref], timeout=60)
+        observed = out.strip().split("@")[-1] if rc == 0 and out.strip() else ""
+        expected = (meta or {}).get("digest", "")
+        record(f"base image digest matches the manifest: {ref}",
+               bool(observed) and observed == expected,
+               f"observed={observed[:23]}… expected={expected[:23]}…")
+
     expected_plugins = manifest.get("jenkins_plugins", {})
     missing = [p for p in expected_plugins if p not in plugins]
     mismatched = [
