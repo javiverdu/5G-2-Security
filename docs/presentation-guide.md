@@ -8,31 +8,35 @@ because the presentation is.
 Preparation itself is phased in [defense-plan.md](defense-plan.md): ten blocks
 with a verification and a likely question each.
 
-## 0. Short version: 6 minutes (the one to rehearse)
+## 0. Repo tour, no slides (6 minutes)
 
-The long plan below is the safety net. In a 5–10 minute slot, use six slides
-and one idea per block. In the deck, press **s** to cycle exactly these.
+Setup before anyone walks in: terminal open at the repo root with font 16+,
+one browser tab on the Jenkins job, one on Juice Shop. Three windows, nothing
+else; no editor with a hundred tabs.
 
-| Min | Say in one line | Support |
-|---|---|---|
-| 0:00–0:40 | Un laboratorio 5G real, una aplicación segura encima y una cadena que decide con evidencia. | portada |
-| 0:40–1:50 | El camino UE→gNB→UPF→N6→Nginx→Django existe y se verifica: `--cacert`, login, CSRF, cookies, y el gateway ve la IP del UE. | diapositiva 3 |
-| 1:50–3:00 | Jenkins no despliega: ejecuta el mismo procedimiento que se hace a mano, con un `RUN_ID` que impide reutilizar evidencia vieja. | diapositiva 4 |
-| 3:00–4:00 | Misma evidencia, dos políticas: el build 20 pasa con 70 HIGH/CRITICAL registrados, el 21 falla solo en el gate. | diapositiva 6 |
-| 4:00–5:20 | Evaluación independiente: detecta DDoS e infiltración sin haberlos visto, y falla SSH porque no lo ha visto. Eso es lo que un IDS puede prometer. | diapositiva 8 |
-| 5:20–6:00 | Lo que no demuestra, dicho yo antes de que lo pregunten. | diapositiva 10 |
+| # | Open or run | Say | Time |
+|---|---|---|---|
+| 1 | `sed -n '1,40p' README.md` | Un laboratorio 5G, una aplicación segura encima y una cadena que decide con evidencia. Aquí está el estado y el índice. | 0:30 |
+| 2 | `sed -n '20,45p' docs/architecture.md` | Nginx es la única frontera entre `dn-net` y `app-net`; Django nunca toca el plano de datos. | 0:40 |
+| 3 | `./project2/scenario-a/scripts/verify-phase1.sh \| tail -5` | Esto no es una captura: se ejecuta ahora. TLS validado con `--cacert`, login, CSRF, cookies, y el gateway ve la IP del UE. | 1:00 |
+| 4 | `docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' scenario-b-django` | La prueba de la frontera: la app solo está en `app-net`. | 0:15 |
+| 5 | `jq -c '{mode,decision,reason}' results/scenario-b/phase2e/{20261123T163741Z,20261123T164016Z}/gate.json` | Misma evidencia, dos políticas: el 20 pasa con 70 registrados, el 21 falla solo en el gate. | 1:15 |
+| 6 | `sed -n '/Per-day results/,/Confusion/p' results/ids-eval/20261123T170555Z/eval.md` | Evaluación independiente: DDoS 0.998 e infiltración 0.949 sin verlos; SSH 0.301 porque no lo ha visto. | 1:10 |
+| 7 | `sed -n '/^## 13/,/^### 13.1/p' docs/report.md \| head -20` | Y lo que no demuestra, lo digo yo antes de que lo preguntéis. | 0:30 |
 
-**Ten numbers, no more:** 172 checks · 22/22 · 44 eventos · 70 HIGH/CRITICAL ·
-20 PASS / 21 FAIL · 603.691 flujos / 63.691 ataques · 0.951 global y 0.301 en
-SSH · 0.007 del no supervisado · 25.771 alertas y 0 del flood · 70/70 SBOM.
+If there is a minute left: `scripts/demo-juice-shop.sh` (login sin contraseña y
+la API aceptando cantidad negativa) y vuelves al punto 5 para cerrar.
 
-**Five questions at this level** (the ones that test understanding, not memory):
-qué demuestra `--cacert`; por qué Django no está en `dn-net`; qué cambia entre
-REPORT_ONLY y ENFORCE; por qué SSH falla; qué NO demuestra el proyecto.
+**Never open live:** a 600-line console, `results/.../flows.csv` (70 MB),
+`SEGUIMIENTO.md` (personal), or the full `security-event-correlation.json`.
+Those are answers, not exhibits: si preguntan, filtras con `jq`.
 
-**Do not volunteer** (they are answers, not slides): el tope por fichero, los
-cinco folds del LODO, la precisión día a día, docker-outside-of-docker. Si
-preguntan, contestas en una frase y vuelves al hilo.
+**If the lab is down:** skip 3–4 and show `docs/images/verify-1e.png`; el resto
+del tour no necesita contenedores. No arregles el lab delante de la clase.
+
+**Deck:** optional backup (`docs/presentation.html`, key `s` for the six-slide
+path). With a repository tour, the deck is what you open if the projector has
+no terminal or the machine fails.
 
 ## 1. Running order
 

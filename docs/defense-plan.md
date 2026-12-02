@@ -238,9 +238,10 @@ segundo día de ISCX con PCAP para comparar escenarios a nivel de paquete.
 
 1. **Solo, con el guion** (`docs/presentation-guide.md`), sin mirar el informe.
    Objetivo: no leer ninguna diapositiva.
-2. **Con cronómetro y demo**: abre el deck (`docs/presentation.html`), ejecuta
-   los cuatro comandos del guion y `scripts/demo-juice-shop.sh`. Objetivo: 12
-   minutos y ninguna sorpresa.
+2. **Con cronómetro y tour**: sin diapositivas, sigue el recorrido del guion
+   (§0: siete paradas, ~6 min) en terminal, Jenkins y Juice Shop, y ejecuta
+   `scripts/demo-juice-shop.sh`. Objetivo: 6 minutos, ninguna ventana de más y
+   ningún comando copiado al vuelo.
 3. **Con preguntas**: alguien te lanza las 12 del guion en orden aleatorio.
    Objetivo: responder en 30 segundos y saber decir "no lo medí".
 
