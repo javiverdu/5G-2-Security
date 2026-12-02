@@ -83,3 +83,11 @@ results/ids-eval/*/flows.csv
 # Suricata output for the ISCX packet-level check (600 MB per day)
 results/ids-eval/**/eve.json
 results/ids-eval/**/fast.log
+
+# ---------- Presentación y defensa (material personal) ----------
+# Guion, plan, deck y utilidades de demo: no forman parte de la entrega.
+docs/presentation-guide.md
+docs/defense-plan.md
+docs/presentation.html
+scripts/make_deck.py
+scripts/demo-juice-shop.sh
