@@ -136,8 +136,11 @@ of it is missing. `host-down.sh` never touches `results/` or `secrets/tls/`.
 
 ## Restart after a host reboot
 
-Containers use `restart: unless-stopped`, so normally they come back by
-themselves. Check first; do not redeploy if the gate is already green:
+Scenario B services (Juice Shop, Selenium, Jenkins, the gateway and Django)
+use `restart: unless-stopped` and usually come back by themselves. The 5G core,
+the gNB and the UE do **not**: after a reboot they stay `Exited`, so the 5G path
+is down until `host-up.sh` runs. Check first; do not redeploy if the gate is
+already green:
 
 ```bash
 cd ~/5G-2-Security

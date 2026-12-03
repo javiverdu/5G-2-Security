@@ -211,7 +211,7 @@ isolated from the application above:
 
 | Stage | What it does | Why it is not redundant |
 |---|---|---|
-| 2A Preflight | 35 checks that the environment is ready and clean | A result from a dirty environment is not evidence |
+| 2A Preflight | 35 checks that the environment is ready and clean (37 since the base-image digests were added) | A result from a dirty environment is not evidence |
 | 2B-1 ZAP baseline | Passive scan: what the shop exposes | Finds surface without attacking |
 | 2B-2 Selenium | A real browser logs in, and we inspect the session | Passwords, tokens and cookies only exist at runtime |
 | 2B-3/4 Capture + controlled SQL injection | Recorder armed, then one crafted request | Produces network evidence of a known attack |
@@ -221,14 +221,14 @@ isolated from the application above:
 | 2D Trivy + Syft | Vulnerabilities in images and a full component inventory | Artifacts, not behaviour |
 | 2E Correlation + gate | Ties every observation to one run and decides | The only place a policy decision exists |
 
-Two screenshots of the laboratory in action:
+Three views of the laboratory in action:
 
 The browser session driven by Selenium, authenticated inside Juice Shop:
 
 ![Selenium authenticated session in Juice Shop](images/selenium-authenticated.png)
 
-The end of a Jenkins run — console of build 11, gate `PASS` in `REPORT_ONLY`,
-`Finished: SUCCESS`:
+The end of a Jenkins run (console of build 11, kept because the format has not
+changed) — gate `PASS` in `REPORT_ONLY`, `Finished: SUCCESS`:
 
 ![Jenkins console of a Scenario B build ending in SUCCESS](images/jenkins-pipeline.png)
 
@@ -252,7 +252,7 @@ one-time setup from the [README](../README.md) is done.
 ### Step 1 — start the lab
 
 ```bash
-cd ~/5G-2-Security
+cd ~/Documentos/VSCODE/5G-2-Security
 ./host-up.sh            # Scenario A only
 # or: ./host-up.sh --with-b   # also Jenkins, ZAP target and Selenium
 ```
@@ -292,6 +292,9 @@ Expected tail (build 20, run `20261123T163741Z`):
 [2E] gate: PASS (REPORT_ONLY) — HIGH/CRITICAL=70 recorded; threshold 0 not enforced
 ```
 
+A run made after the base-image digest checks were added prints
+`[preflight] PASS — 0 failed of 37`, and 174 checks in total instead of 172.
+
 The `correlate` checks (6, or 7 when the image had to be rebuilt) are the
 wrapper around the image; the correlation itself runs inside it and reports
 `0 failed of 22` in `security-event-correlation.json`.
@@ -302,7 +305,7 @@ Everything a run produces lands in `results/scenario-b/<phase>/<RUN_ID>/`. Start
 with the two positive controls and the decision:
 
 ```bash
-R=$(ls -d results/scenario-b/phase2e/*/ | tail -1)
+R=results/scenario-b/phase2e/20261123T163741Z     # build 20, the REPORT_ONLY reference
 jq '.chain, .decisions' "$R/security-event-correlation.json"
 jq '.mode, .security_finding, .decision' "$R/gate.json"
 ```
@@ -340,7 +343,7 @@ point of keeping findings and decisions separate.
 
 | Symptom | Usual cause | Fix |
 |---|---|---|
-| `UE cannot reach 10.20.6.20` | The UPF was recreated after the UE connected | Re-run `upgrade-ran.sh` (the wrapper does this in order) |
+| `UE cannot reach 10.20.6.20` | The UPF was recreated after the UE connected | `docker restart nr_gnb`, then `docker restart nr_ue`; or re-run `upgrade-ran.sh` |
 | `Address already in use 10.20.6.20` | The old gateway is still holding the address | The wrapper removes `sb-nginx` and `scenario-b-nginx` before N6 |
 | Preflight fails on plugins | It was run outside the Jenkins container | Run it inside Jenkins; outside, it fails by design |
 
@@ -435,7 +438,7 @@ Subset (all flows read and counted, not assumed): 2010-06-12 SSH brute force
 (133,193 flows / 2,086 attacks), 06-13 infiltration (275,528 / 20,358), 06-14
 HTTP DoS (171,380 / 3,776), 06-15 DDoS via IRC botnet (571,698 / 37,460), 06-16
 normal (522,263 / 11). 1.67 M flows read, 603,691 kept after capping normals
-per file (all attacks kept), 70.6 MB of features.
+per file (all 63,691 attacks kept), 70.6 MB of features.
 
 Two methods, same subset: leave-one-day-out logistic regression (no flow of the
 evaluated day is seen in training) and a normal-only modified z-score baseline,
@@ -503,7 +506,8 @@ fails before the gate can decide anything.
 
 - Every external component is version-pinned in
   `project2/scenario-b/RELEASE-MANIFEST.json`, and Preflight compares what is
-  actually running against that file, plugins included.
+  actually running against that file, plugins and the resolved base-image
+  digests included.
 - The correlation image keeps the tag the brief fixes
   (`telecom-lab-correlation:1.0`). Which code it contains is proven two ways:
   2E compares the sha256 of `/app/correlate.py` inside the image with the
@@ -566,10 +570,10 @@ Declared, not hidden:
 
 ### 13.1 Gate conditions, classified
 
-The gate is a policy decision over evidence, not a scanner. Its five checks and
-the finding that can block a build are separated by class, because the brief
-asks which conditions are informational, which are required and which can stop
-the build:
+The gate is a policy decision over evidence, not a scanner. Its required
+checks, the finding that can block a build and the observations that never do
+are separated by class, because the brief asks which conditions are
+informational, which are required and which can stop the build:
 
 | Condition | Class | Effect |
 |---|---|---|
@@ -602,7 +606,7 @@ upstream changed; the policy did.
 | **SAN** | The list of names and addresses a certificate is valid for (here, the gateway's IP). |
 | **Reverse proxy** | A server that receives requests and forwards them inward; here it also terminates TLS. |
 | **Container** | An isolated process with its own filesystem and network, used to run each component. |
-| **PDU / PCAP** | A file containing recorded network packets. |
+| **PCAP** | A file containing recorded network packets. |
 | **IDS** | Intrusion Detection System: reads traffic and raises alerts on patterns. |
 | **SQL injection** | An attack that smuggles database instructions through user input. |
 | **CSRF** | Cross-Site Request Forgery: another site makes the user's browser send an unwanted request. |

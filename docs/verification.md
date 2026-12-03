@@ -46,7 +46,7 @@ Each script exits non-zero on the first failed check and prints `[ OK ]` /
 ### End-to-end gate (1E)
 
 ```bash
-cd ~/5G-2-Security
+cd ~/Documentos/VSCODE/5G-2-Security
 ./project2/scenario-a/scripts/verify-phase1.sh
 echo $?                    # must be 0
 ```
@@ -73,7 +73,7 @@ register afterwards).
 ## Scenario B — full pipeline (2A through 2E)
 
 ```bash
-cd ~/5G-2-Security
+cd ~/Documentos/VSCODE/5G-2-Security
 SECURITY_GATE_MODE=REPORT_ONLY ./project2/scenario-b/scripts/run-pipeline.sh
 echo $?                    # must be 0
 ```
@@ -101,6 +101,8 @@ Expected console output (build 20, run `20261123T163741Z`):
 [2E] archive: PASS — 0 failed of 7
 [2E] gate: PASS (REPORT_ONLY) — REPORT_ONLY: HIGH/CRITICAL=70 recorded; threshold 0 not enforced
 ```
+
+A run made after the base-image digest checks were added prints 37 there.
 
 Three counts need reading with their level in mind:
 
@@ -182,13 +184,13 @@ scenario. It is declared as a limitation, not silently skipped.
 ### Reading the evidence on the host
 
 ```bash
-R=$(ls -d ~/5G-2-Security/results/scenario-b/phase2a/*/ | tail -1)
+R=$(ls -d ~/Documentos/VSCODE/5G-2-Security/results/scenario-b/phase2a/*/ | tail -1)
 jq -r '.decision, (.checks | length)' "$R/preflight.json"
 grep -c '\[FAIL\]' "$R/baseline-1e.txt" || true
 
 # the two positive controls, side by side
 jq '.decisions, .chain.application_observation, .chain.network_evidence' \
-  "$(ls -d ~/5G-2-Security/results/scenario-b/phase2e/*/ | tail -1)/security-event-correlation.json"
+  "$(ls -d ~/Documentos/VSCODE/5G-2-Security/results/scenario-b/phase2e/*/ | tail -1)/security-event-correlation.json"
 ```
 
 Jenkins UI: <http://127.0.0.1:8080/job/scenario-b-security/>. Log in as

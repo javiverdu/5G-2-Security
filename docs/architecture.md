@@ -55,15 +55,15 @@ orchestrated by Jenkins, never network functions.
 ```mermaid
 flowchart LR
     GH["GitHub"] --> JK["scenario-b-jenkins<br/>10.20.10.40:8080"]
-    JK --> ZAP["ZAP<br/>(job efímero)"]
+    JK --> ZAP["ZAP<br/>(ephemeral job)"]
     JK --> SEL["scenario-b-selenium<br/>10.20.10.30:4444"]
-    JK --> CAP["telecom-lab-capture<br/>(tcpdump efímero)"]
+    JK --> CAP["telecom-lab-capture<br/>(ephemeral tcpdump)"]
     ZAP --> JS["juice-shop<br/>10.20.10.20:3000"]
     SEL --> JS
     CAP --> PCAP["juice-shop-ci-sqli.pcapng"]
     PCAP --> SUR["Suricata<br/>(offline)"]
-    PCAP -.->|"suplementario"| AN["2C-Advanced<br/>analytics"]
-    SUR --> CORR["2E correlación"]
+    PCAP -.->|"supplementary"| AN["2C-Advanced<br/>analytics"]
+    SUR --> CORR["2E correlation"]
     AN -.-> CORR
     ZAP --> CORR
     SEL --> CORR
