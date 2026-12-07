@@ -508,6 +508,14 @@ fails before the gate can decide anything.
   `project2/scenario-b/RELEASE-MANIFEST.json`, and Preflight compares what is
   actually running against that file, plugins and the resolved base-image
   digests included.
+- Trivy fetches its vulnerability database at scan time, so a finding count is
+  only reproducible next to the database that produced it. 2D now records the
+  scanner version and the database's `UpdatedAt`; the database behind build
+  20's 70 findings is dated 2026-11-23 07:04 UTC. That run predates the field,
+  so its `version` is empty and the date is stated here.
+- The ISCX evaluation is deterministic: re-running `evaluate.py` on the same
+  `flows.csv` reproduces `eval.json`'s metrics exactly, because the split is by
+  day and every sampler is seeded.
 - The correlation image keeps the tag the brief fixes
   (`telecom-lab-correlation:1.0`). Which code it contains is proven two ways:
   2E compares the sha256 of `/app/correlate.py` inside the image with the

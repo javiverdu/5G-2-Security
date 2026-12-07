@@ -155,6 +155,32 @@ def count_misconfigurations(document: dict) -> dict[str, int]:
     return counts
 
 
+def scanner_version() -> dict:
+    """Tool and vulnerability-DB versions, so a finding count can be dated.
+
+    Trivy downloads its DB at scan time, so "70 HIGH/CRITICAL" is only
+    reproducible next to the DB snapshot that produced it. `--version` is the
+    only place Trivy prints that snapshot.
+    """
+    rc, out = run(["docker", "run", "--rm", "-v", f"{TRIVY_CACHE}:/root/.cache/trivy",
+                   TRIVY_IMAGE, "--version"], timeout=600)
+    info: dict = {"exit_code": rc, "raw": out.strip()}
+    block = ""
+    for line in out.splitlines():
+        line = line.strip()
+        if line.endswith("DB:"):
+            block = line
+        elif line.startswith("Version:"):
+            value = line.split(":", 1)[1].strip()
+            if block.startswith("Vulnerability"):
+                info["db_version"] = value
+            elif "tool_version" not in info:
+                info["tool_version"] = value
+        elif line.startswith("UpdatedAt:") and block.startswith("Vulnerability"):
+            info["db_updated_at"] = line.split(":", 1)[1].strip()
+    return info
+
+
 def main() -> int:
     started = utc_now()
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
@@ -196,7 +222,8 @@ def main() -> int:
     trivy_log.write_text(f"command: {' '.join(cmd)}\nexit_code: {trivy_rc}\n"
                          f"output:\n{trivy_out}\n")
     evidence["trivy"].update({"command": cmd, "exit_code": trivy_rc,
-                              "log": trivy_log.name})
+                              "log": trivy_log.name,
+                              **scanner_version()})
     check(results, "Trivy image scan completed without tool error",
           trivy_rc == 0, f"exit={trivy_rc}; {tail(trivy_log, 3)}")
 
