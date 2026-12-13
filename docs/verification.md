@@ -149,7 +149,7 @@ run prints 37 there and 174 in total; the phase JSON is the authority.
 | 1E acceptance | 38 (+ completion line) | PDU session, route via `uesimtun0`, TLS 1.2/1.3 with `--cacert`, 301→200, login, CSRF 200/403, `Secure`/`HttpOnly` cookies, real `10.45.0.x` in the gateway log | `baseline-1e.txt` |
 | 2A preflight | 35 | fresh evidence dir, 62 pinned plugins match the manifest, `security-net`/`dn-net`, target is the controlled Juice Shop, Selenium Grid ready, ZAP/Suricata/Trivy/Syft versions, SID 1000001 loaded (`suricata -T`), required scripts present (including `analytics.py`) | `preflight.json` |
 | 2B ZAP baseline | 5 | target reachable, scan completed, report parses, alert records written; each alert keeps `instances[]` with `uri`, `param`, `attack`, `evidence` (empty `attack` here: baseline is passive) | `zap-baseline-report.json` |
-| 2B Selenium | 9 | login accepted, JWT present (717 chars) and identifies the lab account, 3 cookies, token in browser storage, authenticated route 200, screenshot | `selenium.json` |
+| 2B Selenium | 9 | login accepted, JWT present (717 chars) and identifies the lab account, 2 cookies, token in browser storage, authenticated route 200, screenshot | `selenium.json` |
 | 2B capture + SQLi | 9 | capture running before the request, request in window, PCAP hash matches, alert 40018 detected by targeted scan | `capture.json` |
 | 2C Suricata | 12 | PCAP belongs to this run (hash + creation time), tshark parses it, controlled payload present, offline run exit 0, `eve.json`/`fast.log`/`stats.log`, SID 1000001 alert (44 events, 20 stored) | `phase2c.json` |
 | 2C-Advanced analytics | 10 | ≥3 features with variance, 3 non-empty clusters, baseline learned, 4 artifacts written, marked `supplementary` | `analytics.json` |

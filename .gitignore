@@ -88,6 +88,7 @@ results/ids-eval/**/fast.log
 # Guion, plan, deck y utilidades de demo: no forman parte de la entrega.
 docs/presentation-guide.md
 docs/defense-plan.md
+docs/defense-numbers.md
 docs/presentation.html
 scripts/make_deck.py
 scripts/demo-juice-shop.sh

@@ -375,7 +375,7 @@ be traced to a file. The full per-check list is in
 |---|---|---|---|
 | 1E | 38 | PDU session and route via `uesimtun0`, TLS 1.2/1.3 validated against the lab CA, 301→200, login, CSRF accepted/rejected, cookie flags, real `10.45.0.x` in the gateway log | `baseline-1e.txt` |
 | 2A | 35 | Fresh run directory, 62 pinned plugins against the manifest, networks, controlled target, Selenium/ZAP/Suricata/Trivy/Syft ready, SID 1000001 loaded, required scripts present | `preflight.json` |
-| 2B | 23 | ZAP baseline (5): target reachable, report parses, 11 alert records. Selenium (9): login, JWT 717 chars, 3 cookies, token in storage, authenticated 200. Capture (9): capture running first, request inside the window, hash match, alert 40018 | `phase2b.json`, `capture.json`, `selenium.json` |
+| 2B | 23 | ZAP baseline (5): target reachable, report parses, 11 alert records. Selenium (9): login, JWT 717 chars, 2 cookies, token in storage, authenticated 200. Capture (9): capture running first, request inside the window, hash match, alert 40018 | `phase2b.json`, `capture.json`, `selenium.json` |
 | 2C | 12 | PCAP of this run only (hash and creation time), tshark parse, controlled payload, Suricata exit 0, `eve.json`/`fast.log`/`stats.log`, SID 1000001 fired (44 events, 20 stored) | `phase2c.json` |
 | 2C-Advanced | 10 | Feature variance, 3 non-empty clusters, learned baseline, 4 artifacts, marked supplementary | `analytics.json` |
 | 2D | 14 | Trivy image scan parses and counts severities, filesystem misconfig scan, both own images scanned, CycloneDX SBOM with components | `phase2d.json` |
@@ -410,7 +410,7 @@ Quoted from the real Jenkins build 20 (`20261123T163741Z`, `REPORT_ONLY`,
 | Checks executed | 172 in total in build 20: 38 in 1E, 112 printed by stages 2A–2E, 22 inside the correlation container — 0 failed. Two base-image digest checks were added afterwards, so the next build prints 37 in Preflight and 174 in total | phase JSONs, `baseline-1e.txt` |
 | Preflight | 35/35 checks, 62 Jenkins plugins pinned | `preflight.json` |
 | ZAP baseline | 5/5 checks, 11 alert records | `phase2b.json` |
-| Selenium | 9/9 checks, JWT 717 chars, 3 cookies, screenshot 307,226 bytes | `selenium.json` |
+| Selenium | 9/9 checks, JWT 717 chars, 2 cookies, screenshot 307,226 bytes | `selenium.json` |
 | Capture + SQL injection | 9/9 checks, alert 40018 detected, PCAP 2,165,080 bytes, window 31.48 s | `capture.json` |
 | PCAP | 856 packets, SHA-256 `7c14179e…` | `phase2c.json` |
 | Suricata | 44 events for rule 1000001 (`alerts_by_signature`); the JSON stores a 20-event sample and the gate prints both numbers | `eve.json`, `phase2c.json` |
